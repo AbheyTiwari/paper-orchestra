@@ -1,0 +1,56 @@
+
+name: Generate Research Paper
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            texlive-latex-base \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            latexmk
+
+      - name: Run PaperOrchestra
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+        run: |
+          python paper_writing_cli.py \
+            --raw_materials_dir raw_materials \
+            --latex_template_dir templates/cvpr2025 \
+            --output_dir paper_output \
+            --use_plotting false
+
+      - name: Upload generated paper
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paper-output
+          path: paper_output/
+          if-no-files-found: warn
+          retention-days: 14
