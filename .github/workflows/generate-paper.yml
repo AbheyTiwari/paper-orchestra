@@ -35,7 +35,7 @@ jobs:
             texlive-fonts-recommended \
             latexmk
 
-      - name: Run PaperOrchestra
+       - name: Run PaperOrchestra
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
@@ -44,8 +44,9 @@ jobs:
             --raw_materials_dir raw_materials \
             --latex_template_dir templates/cvpr2025 \
             --output_dir paper_output \
-            --use_plotting false
-
+            --use_plotting false \
+            --writer_model_name gemini-3.8-flash \
+            --reflection_model_name gemini-3.8-flash
       - name: Upload generated paper
         if: always()
         uses: actions/upload-artifact@v4
